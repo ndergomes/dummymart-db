@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Consulta de Pedidos</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background-color: #fff;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #eee;
+    }
+  </style>
+</head>
+<body>
+  <h1>Lista de Pedidos</h1>
+  <table id="tabelaPedidos">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Cliente</th>
+        <th>Produto</th>
+        <th>Quantidade</th>
+        <th>Valor Total</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="corpoTabela">
+      </tbody>
+  </table>
+
+  <script>
+    // 🔐 Chaves do Supabase
+    const SUPABASE_URL = 'https://qvgrqgtqnkcmbixrbxrp.supabase.co'; // Sua URL do projeto
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF2Z3JxZ3RxbmtjbWJpeHJieHJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQzNDc1NzQsImV4cCI6MjA2OTkyMzU3NH0.rcRFFKLIIt_nUrHqI-ViJibiXt7U3J0r27KqbTeFf0U'; // Sua anon key
+    
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function carregarPedidos() {
+      const { data, error } = await supabaseClient
+        .from('pedidos')
+        .select('id, produto, quantidade, valor_total, status, clientes ( nome )');
+
+      if (error) {
+        console.error('Erro ao buscar pedidos:', error.message);
+        return;
+      }
+
+      const corpoTabela = document.getElementById('corpoTabela');
+      corpoTabela.innerHTML = '';
+
+      data.forEach(pedido => {
+        const linha = document.createElement('tr');
+        // 👇 A template literal precisa ser envolvida por crases (``)
+        linha.innerHTML = `
+          <td>${pedido.id}</td>
+          <td>${pedido.clientes?.nome || 'Desconhecido'}</td>
+          <td>${pedido.produto}</td>
+          <td>${pedido.quantidade}</td>
+          <td>R$ ${pedido.valor_total.toFixed(2)}</td>
+          <td>${pedido.status}</td>
+        `; // 👆
+        corpoTabela.appendChild(linha);
+      });
+    }
+
+    // 🚀 Executa ao carregar a página
+    document.addEventListener('DOMContentLoaded', carregarPedidos);
+  </script>
+</body>
+</html>
